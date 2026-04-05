@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Narrow_master Pro Hub v26.9.12</title>
+    <style>
+        :root {
+            --bg-color: #f1f3f6; 
+            --card-bg: #ffffff; 
+            --text-color: #212121;
+            --sidebar-bg: #ffffff; 
+            --btn-color: #fb641b; 
+            --accent: #2874f0;
+        }
+        .dark-mode { 
+            --bg-color: #121212; 
+            --card-bg: #1e1e1e; 
+            --text-color: #e0e0e0; 
+            --sidebar-bg: #1e1e1e; 
+        }
+        
+        * { box-sizing: border-box; }
+
+        body { 
+            font-family: 'Segoe UI', Roboto, sans-serif; 
+            margin: 0; 
+            background-color: var(--bg-color); 
+            color: var(--text-color); 
+            transition: 0.3s; 
+            overflow-x: hidden; 
+        }
+        
+        header { 
+            background: url('https://i.postimg.cc/q7HRh8CK/Gemini-Generated-Image-iabwh7iabwh7iabw.png');
+            background-size: cover; 
+            background-position: center; 
+            height: 140px; 
+            padding: 0 15px; 
+            display: flex; 
+            justify-content: flex-end; 
+            align-items: center;
+        }
+
+        .menu-trigger { 
+            cursor: pointer; 
+            padding: 10px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 5px; 
+            background: rgba(0,0,0,0.4); 
+            border-radius: 8px; 
+            margin-top: -50px; 
+        }
+        
+        .menu-trigger span { 
+            display: block; 
+            width: 24px; 
+            height: 3px; 
+            background-color: white; 
+            border-radius: 2px; 
+        }
+
+        /* --- UPDATED MODERN GLASS UI --- */
+        .sidebar { 
+            position: fixed; 
+            top: 15px; /* Floating gap */
+            right: -300px; 
+            width: 270px; 
+            height: calc(100% - 30px); /* Niche se bhi gap */
+            background: rgba(30, 30, 30, 0.75); /* Dark Glass */
+            backdrop-filter: blur(20px); 
+            -webkit-backdrop-filter: blur(20px);
+            color: white; 
+            z-index: 5000; 
+            transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1); 
+            border-radius: 25px;
+            display: flex; 
+            flex-direction: column; 
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+        
+        .sidebar.open { 
+            right: 15px; /* Floating position */
+            box-shadow: -15px 0 40px rgba(0,0,0,0.5); 
+        }
+        
+        .menu-list { flex-grow: 1; padding: 15px 0; overflow-y: auto; }
+        .menu-list::-webkit-scrollbar { display: none; }
+
+        .menu-item { 
+            padding: 14px 20px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            cursor: pointer; 
+            font-size: 15px; 
+            margin: 5px 12px;
+            border-radius: 15px;
+            transition: 0.3s;
+        }
+        .menu-item:hover { background: rgba(255, 255, 255, 0.1); transform: translateX(-5px); }
+
+        .sub-menu { display: none; background: rgba(0,0,0,0.15); margin: 5px 12px; border-radius: 12px; }
+        .show { display: block !important; }
+        
+        .nested-2 { 
+            font-size: 13px !important; 
+            padding: 12px 20px !important; 
+            color: rgba(255,255,255,0.6); 
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .nested-2:hover { color: #ff4d4d; background: rgba(255,255,255,0.05); }
+
+        .search-overlay { 
+            display: none; 
+            position: fixed; 
+            top: 0; left: 0; 
+            width: 100%; height: 100%; 
+            z-index: 6000; 
+            justify-content: center; 
+            align-items: flex-start; 
+            padding-top: 100px; 
+            background: rgba(0,0,0,0.5); 
+            backdrop-filter: blur(15px); 
+        }
+        
+        #searchInput { 
+            width: 85%; 
+            max-width: 500px; 
+            padding: 18px 25px; 
+            border-radius: 35px; 
+            border: 1px solid rgba(255,255,255,0.2); 
+            font-size: 18px; 
+            outline: none; 
+            background: rgba(255,255,255,0.1); 
+            color: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        .modal { 
+            display: none; 
+            position: fixed; 
+            top: 50%; left: 50%; 
+            transform: translate(-50%, -50%) scale(0.8); 
+            background: rgba(25, 25, 25, 0.85); 
+            backdrop-filter: blur(25px);
+            padding: 25px; 
+            border-radius: 30px; 
+            z-index: 9000; 
+            width: 85%; 
+            max-width: 380px; 
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6); 
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+        }
+        .modal.pop { 
+            display: block; 
+            transform: translate(-50%, -50%) scale(1); 
+        }
+        .modal input, .modal select { 
+            width: 100%; 
+            padding: 12px; 
+            margin: 8px 0; 
+            border-radius: 10px; 
+            border: 1px solid #ddd; 
+            box-sizing: border-box; 
+            background: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        .container { padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        
+        .card { 
+            background: rgba(255, 255, 255, 0.05); 
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            border-radius: 12px; 
+            display: flex; 
+            flex-direction: column; 
+            padding: 12px; 
+            box-shadow: 0 8px 32px rgba(0,0,0,0.37); 
+            position: relative; 
+            transition: 0.3s; 
+            animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+        }
+        .card:hover { transform: translateY(-3px); }
+        .card.big { grid-column: span 2; }
+        .card img { width: 100%; height: 90px; object-fit: contain; border-radius: 5px; margin-bottom: 8px; }
+        .card.round-img img { border-radius: 50%; width: 80px; height: 80px; margin: 0 auto; object-fit: cover; }
+        
+        .btn-link { 
+            background: var(--btn-color); 
+            color: white; 
+            padding: 8px; 
+            border-radius: 6px; 
+            text-align: center; 
+            text-decoration: none; 
+            font-size: 11px; 
+            font-weight: bold; 
+            margin-top: auto; 
+            display: block;
+        }
+        
+        .edit-badge { 
+            position: absolute; 
+            top: 5px; right: 5px; 
+            background: var(--accent); 
+            color: white; 
+            padding: 4px 8px; 
+            border-radius: 5px; 
+            font-size: 9px; 
+            cursor: pointer; 
+            z-index: 10; 
+        }
+
+        .admin-section { 
+            border-top: 2px solid #ff4444; 
+            margin-top: 10px; 
+            background: rgba(255,0,0,0.05); 
+            display: none; 
+        }
+        
+        .about-box { 
+            padding: 15px 20px; 
+            background: rgba(0,0,0,0.05); 
+            font-size: 11px; 
+            border-top: 1px solid var(--bg-color); 
+        }
+        
+        .overlay-bg { 
+            display: none; 
+            position: fixed; 
+            top: 0; left: 0; 
+            width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.5); 
+            z-index: 4000; 
+            backdrop-filter: blur(2px);
+        }
+
+        @media (min-width: 768px) {
+            .container { grid-template-columns: repeat(4, 1fr); }
+        }
+        /* --- ROCKET BUTTON DESIGN BY RAJDEEP BOSS --- */
+#backToTop {
+    position: fixed;
+    bottom: 25px; /* Niche se thodi jagah */
+    right: 20px;  /* Daayein se thodi jagah */
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2); /* Glass look */
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    font-size: 22px;
+    cursor: pointer;
+    display: none; /* Shuru mein nahi dikhega jab tak scroll na karein */
+    z-index: 9999; /* Sabse upar rahega */
+    transition: 0.3s ease;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+    outline: none;
+}
+
+/* Hover karne par thoda chamkega */
+#backToTop:hover {
+    transform: scale(1.1) translateY(-5px);
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* Dark mode mein adjustment */
+body.dark-mode #backToTop {
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: white;
+}
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card {
+    animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+/* Har card thoda ruk kar aaye (Stagger effect) */
+.card:nth-child(1) { animation-delay: 0.1s; }
+.card:nth-child(2) { animation-delay: 0.2s; }
+.card:nth-child(3) { animation-delay: 0.3s; }
+.card:nth-child(4) { animation-delay: 0.4s; }
+.card:nth-child(5) { animation-delay: 0.5s; }
+.card:nth-child(n+6) { animation-delay: 0.6s; }
+
+/* Hover par makkhan jaisa zoom */
+.card:active {
+    transform: scale(0.95);
+    transition: 0.2s;
+}
+/* PIN ICON STYLE - SABKE LIYE OPEN */
+.pin-badge {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    background: rgba(255, 219, 88, 0.9); /* Gold color */
+    color: #000;
+    padding: 3px 8px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    transition: 0.2s;
+}
+
+.pin-badge:hover { transform: scale(1.1); background: #ffdb58; }
+
+/* Pinned Card ka look thoda alag */
+.card.is-pinned { 
+    border: 2px solid #ffdb58 !important; 
+    box-shadow: 0 0 15px rgba(255, 219, 88, 0.3) !important;
+}
+    .sug-bubble {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(5px);
+    color: white;
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: 0.3s;
+}
+.sug-bubble:hover {
+    background: var(--btn-color);
+    transform: translateY(-2px);
+}
+    </style>
+</head>
+<body onload="initHub()">
+
+<!-- SEARCH OVERLAY -->
+<div id="searchOverlay" class="search-overlay" onclick="closeSearch()">
+    <div style="width: 85%; max-width: 500px; display: flex; flex-direction: column; align-items: center;">
+        <input type="text" id="searchInput" placeholder="Search..." oninput="renderLinks(); showSuggestions();" onclick="event.stopPropagation()">
+        
+        <div id="suggestionBox" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; justify-content: center;">
+            </div>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="mainContent">
+    <header>
+        <div class="menu-trigger" onclick="toggleSidebar()">
+            <span></span><span></span><span></span>
+        </div>
+    </header>
+    
+    <div id="catDisplayTitle" style="padding:15px; font-weight:bold; color:var(--btn-color); font-size: 13px; text-transform: uppercase;">
+         🏠 HOME
+    </div>
+    
+    <!-- CARDS WILL BE INJECTED HERE VIA JS -->
+    <div class="container" id="mainGrid"></div>
+</div>
+
+<!-- SIDEBAR MENU -->
+<div id="sidebarMenu" class="sidebar">
+    <div style="padding:20px; font-weight:bold; border-bottom:1px solid rgba(0,0,0,0.1); display:flex; justify-content:space-between; align-items:center;">
+        <span id="loginStatus">Admin: Rajdeep</span>
+        <span onclick="toggleSidebar()" style="cursor:pointer; color:red; font-size:20px;">✕</span>
+    </div>
+    
+    <div class="menu-list">
+        <div class="menu-item" onclick="toggleSearch()"><span>🔍 Search</span></div>
+        <div class="menu-item" onclick="filterLinks('All')"><span>🏠 Home</span></div>
+        <div class="menu-item" onclick="toggleSub('catSub')"><span>📂 Categories</span> <span>▼</span></div>
+        <div id="catSub" class="sub-menu">
+            <div class="menu-item" onclick="filterLinks('Anime')">⛩️ Anime</div>
+            <div class="menu-item" onclick="filterLinks('Movies')">🎬 Movies</div>
+            <div class="menu-item" onclick="toggleSub('gameSub')">🎮 Games <span>▶</span></div>
+            <div id="gameSub" class="sub-menu">
+                <div class="nested-2" onclick="filterLinks('MobMod')">- Mod Game</div>
+                <div class="nested-2" onclick="filterLinks('MobNormal')">- Normal Game</div>
+                <div class="nested-2" onclick="filterLinks('iOS')">🍎 iOS Game</div>
+                <div class="nested-2" onclick="filterLinks('PCFree')">- PC Free</div>
+                <div class="nested-2" onclick="filterLinks('PCPaid')">- PC Paid</div>
+            </div>
+            <div class="menu-item" onclick="filterLinks('Electronic')">⚡ Electronic</div>
+            <div class="menu-item" onclick="filterLinks('Music')">🎵 Music</div>
+            <div class="menu-item" onclick="filterLinks('FreeWeb')">🌐 Free Web</div>
+            <div class="menu-item" onclick="filterLinks('ModWeb')">🌐 Mod Web</div>
+            <div class="menu-item" onclick="filterLinks('Wallpaper')">🖼️ Wallpaper</div>
+            <div class="menu-item" onclick="filterLinks('Tools')">🛠️ Tools</div>
+            <div class="menu-item" onclick="filterLinks('Others')">Others</div>
+        </div>
+
+        <div id="adminPanel" class="admin-section">
+            <div class="menu-item" onclick="filterLinks('Secret')" style="color:red; font-weight:bold;">🛡️ Hidden Links</div>
+            <!-- Link to the separate HTML file -->
+            <div class="menu-item" onclick="window.location.href='add_link.html'" style="color:var(--accent); font-weight:bold;">➕ ADD NEW DATA</div>
+            <div class="menu-item" onclick="exportUpdatedHTML()" style="color:#4CAF50; font-weight:bold;">📥 DOWNLOAD UPDATED SITE</div>
+        </div>
+        <div class="menu-item" onclick="toggleDarkMode()">🌓 Dark Mode</div>
+        <div class="menu-item" id="authBtn" onclick="handleAuth()">🔓 Enter your Token </div>
+    </div>
+
+    <div class="about-box">
+      <div id="realTimeClock" style="font-size: 1.2rem; font-weight: bold; color: var(--btn-color); margin-bottom: 5px;">00:00:00</div>
+      <div id="realDate" style="margin-bottom: 10px; opacity: 0.8;">Loading Date...</div>
+      <b>Narrow_master Pro</b><br>
+      Owner: Rajdeep Kumar Dutta<br>
+      Ver: 26.9.12 | Created: 20 Feb 2026
+    </div>
+</div>
+
+<!-- OVERLAYS & MODALS -->
+<div class="overlay-bg" id="overlayBg" onclick="closeAll()"></div>
+
+<div id="editModal" class="modal">
+    <h3 style="margin-top:0; color:var(--btn-color);">⚙️ Edit Links</h3>
+    <input type="text" id="editName" placeholder="Item Name">
+    <input type="text" id="editUrl" placeholder="Link URL">
+    <input type="text" id="editImg" placeholder="Image URL">
+    
+    <div style="display: flex; gap: 10px;">
+        <select id="editSize">
+            <option value="small">Small Card</option>
+            <option value="big">Big Card</option>
+        </select>
+        <select id="editStyle">
+            <option value="square">Square</option>
+            <option value="round">Round</option>
+        </select>
+    </div>
+    
+    <select id="editCat">
+        <option value="Anime">Anime</option>
+        <option value="Movies">Movies</option>
+        <option value="MobMod">Mobile Mod</option>
+        <option value="MobNormal">Mobile Normal</option>
+        <option value="iOS">iOS</option>
+        <option value="PCFree">PC Free</option>
+        <option value="PCPaid">PC Paid</option>
+        <option value="Electronic">Electronic</option>
+        <option value="Music">Music</option>
+        <option value="FreeWeb">Free Web</option>
+        <option value="ModWeb">Mod Web</option>
+        <option value="Wallpaper">Wallpaper</option>
+        <option value="Tools">Tools</option>
+        <option value="Others">Others</option>
+        <option value="Secret">Secret</option>
+    </select>
+    
+    <button class="btn-link" onclick="saveData()" style="width:100%; margin-top:15px; cursor:pointer; font-size:13px; padding:12px;">SAVE CHANGES</button>
+    <button id="delBtn" onclick="deleteData()" style="width:100%; margin-top:10px; background:#ff4444; color:white; padding:12px; border:none; border-radius:10px; cursor:pointer; font-weight:bold; display:none;">🗑️ DELETE PERMANENTLY</button>
+</div>
+
+<!-- DATA STORAGE BLOCK -->
+<script id="embeddedData" type="application/json">[{"id":1,"name":"Bollyflix Movies","url":"https://bollyflix.sarl","img":"https://i.postimg.cc/0yVgfzGn/Bollyflix-movies.png","type":"public","shape":"img-rect","cat":"Movies"},{"id":2,"name":"Filmyfly","url":"https://filmyfiy.click","img":"https://i.postimg.cc/L8ng91sh/afaa901b76bc48d57a346319423035dd384208.jpg","type":"public","cat":"Movies"},{"id":3,"name":"All Game Modes","url":"https://www.curseforge.com/games","img":"https://i.postimg.cc/FFC99nk0/images-(1).jpg","size":"small","style":"round","cat":""},{"id":4,"name":"Steam Free Games","url":"https://steamdb.info/upcoming/free/","img":"https://i.postimg.cc/15c18Cf2/Steam-icon-logo-svg.png","type":"public","shape":"img-circle"},{"id":5,"name":"Modx Computers","url":"https://modxcomputers.com/","img":"https://i.postimg.cc/ZRpFMjjT/images-(2).jpg","size":"small","style":"round","cat":"Electronic"},{"id":6,"name":"FamberBuilt PC","url":"https://famberzbuilt.in/","img":"https://i.postimg.cc/8CCGQRkM/logo.webp","type":"public","cat":"Electronic"},{"id":7,"name":"Photo to Link Converter","url":"https://postimages.org/","img":"https://i.postimg.cc/90WZGd6S/logo-new-logos-adobe-logo-photoshop-logo-vector-design-811396-960.webp","size":"small","style":"round","cat":"Tools"},{"id":9,"name":"18+ Content","url":"https://xnxx.health/search/xnxx","img":"https://i.postimg.cc/nVyFY2Qp/number-18-neon-style-23-2148679493.jpg","size":"small","style":"round","cat":"Secret"},{"id":1771592520056,"name":"Flipkart 🛒🛍️","url":"https://www.flipkart.com/","img":"https://i.postimg.cc/KjVTcM9K/images-(3).jpg","cat":"Tools","size":"small","style":"round"}]</script>
+
+<!-- JAVASCRIPT LOGIC -->
+<script>
+    let hubData =[];
+    let isAdmin = false; 
+    let activeFilter = 'All'; 
+    let currentEditId = null;
+
+    window.onpopstate = function() { closeAll(); closeSearch(); };
+    function pushHistory() { window.history.pushState({open: true}, ""); }
+
+    function initHub() {
+        // --- DARK MODE AUTO-APPLY ---
+    if (localStorage.getItem('darkMode') === 'enabled') {
+        document.body.classList.add('dark-mode');
+    }
+        const saved = localStorage.getItem('rajdeepProData_v26');
+        const embeddedText = document.getElementById('embeddedData').textContent.trim();
+        const embedded = embeddedText ? JSON.parse(embeddedText) :[];
+        
+        hubData = saved ? JSON.parse(saved) : (embedded.length > 0 ? embedded :[]);
+        
+        // --- 9 LINKS FORCE RESTORE SYSTEM ---
+        const defaultLinks =[
+            { id: 101, name: "Anime & Manga", url: "https://everythingmoe.com/", img: "https://i.postimg.cc/bYBvjN2h/anime-minimalist-and-flat-logo-illustration-vector.jpg", cat: "Anime", size: "small", style: "square" },
+            { id: 102, name: "Movie Rules", url: "https://ww5.movierulz.win/", img: "https://i.postimg.cc/mD38m8D9/movierulz.jpg", cat: "Movies", size: "small", style: "square" },
+            { id: 103, name: "Vegamovies", url: "https://vegamovies.to/", img: "https://i.postimg.cc/BvPCHmB8/vegamovies.png", cat: "Movies", size: "small", style: "square" },
+            { id: 104, name: "1337x Torrent", url: "https://1337x.to/", img: "https://i.postimg.cc/KzL2C9Kx/1337x.png", cat: "Movies", size: "small", style: "square" },
+            { id: 105, name: "FitGirl Repacks", url: "https://fitgirl-repacks.site/", img: "https://i.postimg.cc/9F7K0y6P/fitgirl.png", cat: "PCFree", size: "small", style: "square" },
+            { id: 106, name: "Ocean of Games", url: "https://oceanofgames.com/", img: "https://i.postimg.cc/vBC8XzXF/ocean.png", cat: "PCFree", size: "small", style: "square" },
+            { id: 107, name: "Photopea Editor", url: "https://www.photopea.com/", img: "https://i.postimg.cc/6pM0Kz3P/photopea.png", cat: "Tools", size: "small", style: "square" },
+            { id: 108, name: "Spotify Web", url: "https://open.spotify.com/", img: "https://i.postimg.cc/Y0z78D1Y/spotify.png", cat: "Music", size: "small", style: "square" },
+            { id: 999, name: "Wallpaper Hub", url: "https://motionbgs.com/", img: "https://i.postimg.cc/RC3PXX7j/10d7dee6aee2a425a5a5b7ae0fc9ef9f.jpg", cat: "Wallpaper", size: "small", style: "square" }
+        ];
+
+        // Ensure default links always exist
+        defaultLinks.forEach(def => {
+            if (!hubData.find(x => x.id === def.id)) {
+                hubData.push(def);
+            }
+        });
+        //  🔥 MASTER SORTING (Category A-Z)
+    hubData.sort((a, b) => {
+        // Pehle category A-Z karein
+        let catA = (a.cat || "").toLowerCase();
+        let catB = (b.cat || "").toLowerCase();
+        if (catA < catB) return -1;
+        if (catA > catB) return 1;
+
+        // Agar category same hai, toh Name A-Z karein
+        let nameA = (a.name || "").toLowerCase();
+        let nameB = (b.name || "").toLowerCase();
+        if (nameA < nameB) return -1;
+        if (nameA > nameB) return 1;
+        return 0;
+    });
+        
+        localStorage.setItem('rajdeepProData_v26', JSON.stringify(hubData));
+        if(localStorage.getItem('adminSession')) activateAdmin();
+        renderLinks();
+    
+    updateClock(); // Ye line add karein
+    // ... baki purana code ...
+}
+
+    function renderLinks() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const grid = document.getElementById('mainGrid'); 
+    
+    // Pehle grid ko khali karein taki animation dubara trigger ho
+    grid.innerHTML = ''; 
+    let htmlCards = '';
+
+    hubData.forEach(item => {
+        if (item.cat === 'Secret' && !isAdmin) return;
+        const matchesSearch = item.name.toLowerCase().includes(q);
+        const matchesFilter = (activeFilter === 'All' || item.cat === activeFilter);
+        
+        if (matchesSearch && matchesFilter) {
+            htmlCards += `
+            <div class="card ${item.size || 'small'} ${item.style === 'round' ? 'round-img' : ''}">
+                ${isAdmin ? `<div class="edit-badge" onclick="openEdit(${item.id})">EDIT</div>` : ''}
+                <img src="${item.img || 'https://via.placeholder.com/100'}" onerror="this.src='https://via.placeholder.com/100'" loading="lazy">
+                <div style="font-size:11px; text-align:center; margin:8px 0; font-weight:600;">${item.name}</div>
+                <a href="${item.url}" target="_blank" class="btn-link">OPEN SYSTEM</a>
+            </div>`;
+        }
+    });
+    
+    grid.innerHTML = htmlCards;
+}
+
+    function filterLinks(cat) { 
+        activeFilter = cat; 
+        document.getElementById('searchInput').value = ''; 
+        document.getElementById('catDisplayTitle').innerText = (cat === 'All' ? '🏠 HOME' : '🏠 Home / ' + cat.toUpperCase());
+        renderLinks(); 
+        closeAll(); 
+    }
+
+    function deleteData() {
+        if (isAdmin && currentEditId && confirm("Ji boss, delete kar dein?")) {
+            hubData = hubData.filter(x => x.id !== currentEditId);
+            localStorage.setItem('rajdeepProData_v26', JSON.stringify(hubData));
+            renderLinks(); 
+            closeAll();
+        }
+    }
+
+    function exportUpdatedHTML() {
+    // 1. LocalStorage se data uthao
+    const storageKey = 'rajdeepProData_v26';
+    const currentData = localStorage.getItem(storageKey);
+    
+    // 2. Poori file ka HTML uthao
+    let fullHtml = document.documentElement.outerHTML;
+
+    // 3. Purane data ko naye data se badlo (Permanent Save)
+    const dataRegex = /<script id="embeddedData" type="application\/json">([\s\S]*?)<\/script>/;
+    const newDataTag = `<script id="embeddedData" type="application/json">${currentData || '[]'}<\/script>`;
+    
+    fullHtml = fullHtml.replace(dataRegex, newDataTag);
+
+    // 4. Nayi file download karwao
+    const blob = new Blob(['<!DOCTYPE html>\n' + fullHtml], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    
+    let customName = prompt("Nayi file ka naam kya rakhu boss?", "Narrow_Master_Updated");
+    if (customName === null) return; 
+
+    a.download = customName.endsWith('.html') ? customName : customName + '.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    alert("✅ Boss, updated file download ho gayi hai!");
+}
+
+    function handleAuth() {
+        if(isAdmin) { 
+            localStorage.removeItem('adminSession'); 
+            location.reload(); 
+        } else { 
+            let p = prompt("Enter Your Token :"); 
+            if(p === "Rajdeep@142005") { 
+                localStorage.setItem('adminSession', Date.now()); 
+                activateAdmin(); 
+            } else if (p !== null) {
+                alert("❌ Wrong Token!");
+            }
+        }
+    }
+
+    function activateAdmin() {
+        isAdmin = true;
+        document.getElementById('loginStatus').innerText = " ✅ Access Granted :";
+        document.getElementById('authBtn').innerText = "🔒 Logout ";
+        document.getElementById('adminPanel').style.display = 'block';
+        renderLinks();
+    }
+
+    function openEdit(id) {
+        currentEditId = id; 
+        const item = hubData.find(x => x.id === id);
+        if(!item) return;
+        
+        document.getElementById('editName').value = item.name || '';
+        document.getElementById('editUrl').value = item.url || '';
+        document.getElementById('editImg').value = item.img || '';
+        document.getElementById('editCat').value = item.cat || 'Tools';
+        document.getElementById('editSize').value = item.size || 'small';
+        document.getElementById('editStyle').value = item.style || 'square';
+        
+        document.getElementById('delBtn').style.display = isAdmin ? 'block' : 'none';
+        document.getElementById('editModal').classList.add('pop');
+        document.getElementById('overlayBg').style.display = 'block';
+        pushHistory();
+    }
+
+    function saveData() {
+        const nameVal = document.getElementById('editName').value.trim();
+        let urlVal = document.getElementById('editUrl').value.trim();
+        
+        if(!nameVal || !urlVal) {
+            alert("Name and URL are required!");
+            return;
+        }
+
+        // ✅ URL FIX: Auto append https:// if missing
+        if (!urlVal.startsWith('http://') && !urlVal.startsWith('https://')) {
+            urlVal = 'https://' + urlVal;
+        }
+
+        const d = { 
+            id: currentEditId || Date.now(), 
+            name: nameVal, 
+            url: urlVal, 
+            img: document.getElementById('editImg').value.trim(), 
+            cat: document.getElementById('editCat').value, 
+            size: document.getElementById('editSize').value, 
+            style: document.getElementById('editStyle').value 
+        };
+        
+        if(currentEditId) { 
+            const idx = hubData.findIndex(x => x.id === currentEditId); 
+            if(idx !== -1) hubData[idx] = d; 
+        } else { 
+            hubData.push(d); 
+        }
+        
+        localStorage.setItem('rajdeepProData_v26', JSON.stringify(hubData));
+        renderLinks(); 
+        closeAll();
+    }
+
+    function toggleSidebar() { 
+    const sidebar = document.getElementById('sidebarMenu');
+    const overlay = document.getElementById('overlayBg');
+    
+    sidebar.classList.toggle('open'); 
+    
+    if(sidebar.classList.contains('open')) {
+        overlay.style.display = 'block'; 
+        // Dashboard scroll lock karne ke liye
+        document.body.style.overflow = 'hidden'; 
+        pushHistory();
+    } else {
+        overlay.style.display = 'none'; 
+        // Dashboard scroll wapas chalu karne ke liye
+        document.body.style.overflow = 'auto'; 
+    }
+}
+    
+    function toggleSub(id) { 
+        document.getElementById(id).classList.toggle('show'); 
+        if(event) event.stopPropagation(); 
+    }
+    
+    function toggleSearch() { 
+        closeAll(); 
+        document.getElementById('searchOverlay').style.display = 'flex'; 
+        document.getElementById('searchInput').focus(); 
+        pushHistory(); 
+    }
+    
+    function closeSearch() { 
+        document.getElementById('searchOverlay').style.display = 'none'; 
+        renderLinks(); 
+    }
+    
+    function closeAll() { 
+    document.getElementById('sidebarMenu').classList.remove('open'); 
+    document.getElementById('editModal').classList.remove('pop'); 
+    document.getElementById('overlayBg').style.display = 'none'; 
+    // Scroll wapas enable karein
+    document.body.style.overflow = 'auto'; 
+}
+    
+    function toggleDarkMode() {
+    const isDark = document.body.classList.toggle('dark-mode');
+    // Memory mein save karo: 'enabled' ya 'disabled'
+    localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled');
+}
+    // Scroll hone par Rocket dikhana
+window.onscroll = function() {
+    const btn = document.getElementById("backToTop");
+    if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+        btn.style.display = "block";
+    } else {
+        btn.style.display = "none";
+    }
+};
+
+// Smoothly upar jaane ke liye
+function scrollToTop() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+    function updateClock() {
+    const now = new Date();
+    
+    // Time format (HH:MM:SS)
+    const timeString = now.toLocaleTimeString([], { hour12: true });
+    
+    // Date format (DD MMM YYYY)
+    const dateOptions = { day: '2-digit', month: 'short', year: 'numeric' };
+    const dateString = now.toLocaleDateString('en-GB', dateOptions);
+
+    document.getElementById('realTimeClock').textContent = timeString;
+    document.getElementById('realDate').textContent = dateString;
+}
+
+// Har 1 second mein update karne ke liye
+setInterval(updateClock, 1000);
+    // 1. Pin toggle karne ka naya function
+function togglePin(id) {
+    const idx = hubData.findIndex(x => x.id === id);
+    if (idx !== -1) {
+        // Pinned status badlo
+        hubData[idx].pinned = !hubData[idx].pinned;
+        // LocalStorage mein save karo taaki refresh ke baad bhi yaad rahe
+        localStorage.setItem('rajdeepProData_v26', JSON.stringify(hubData));
+        renderLinks(); 
+    }
+}
+
+// 2. Naya Render Function (Sorting ke saath)
+function renderLinks() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const grid = document.getElementById('mainGrid'); 
+    grid.innerHTML = ''; 
+    
+    // Pinned links ko sabse upar laane ke liye sorting
+    let sortedData = [...hubData].sort((a, b) => (b.pinned || false) - (a.pinned || false));
+
+    let htmlCards = '';
+    sortedData.forEach(item => {
+        if (item.cat === 'Secret' && !isAdmin) return;
+        const matchesSearch = item.name.toLowerCase().includes(q);
+        const matchesFilter = (activeFilter === 'All' || item.cat === activeFilter);
+        
+        if (matchesSearch && matchesFilter) {
+            htmlCards += `
+            <div class="card ${item.size || 'small'} ${item.style === 'round' ? 'round-img' : ''} ${item.pinned ? 'is-pinned' : ''}">
+                <div class="pin-badge" onclick="togglePin(${item.id})">${item.pinned ? '❤️' : '🤍'}</div>
+                
+                ${isAdmin ? `<div class="edit-badge" onclick="openEdit(${item.id})">EDIT</div>` : ''}
+                
+                <img src="${item.img || 'https://via.placeholder.com/100'}" loading="lazy">
+                <div style="font-size:11px; text-align:center; margin:8px 0; font-weight:600;">${item.name}</div>
+                <a href="${item.url}" target="_blank" class="btn-link">OPEN SYSTEM</a>
+            </div>`;
+        }
+    });
+    grid.innerHTML = htmlCards;
+}
+    function showSuggestions() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const box = document.getElementById('suggestionBox');
+    box.innerHTML = ''; // Purane suggestions clear karein
+
+    if (q.length < 1) {
+        box.innerHTML = ''; // Agar kuch type nahi kiya toh kuch mat dikhao
+        return;
+    }
+
+    // HubData se matching names nikaalo (Max 5 suggestions)
+    const matches = hubData
+        .filter(item => item.name.toLowerCase().includes(q))
+        .slice(0, 5);
+
+    matches.forEach(match => {
+        const span = document.createElement('span');
+        span.className = 'sug-bubble';
+        span.innerText = match.name;
+        span.onclick = (e) => {
+            e.stopPropagation();
+            document.getElementById('searchInput').value = match.name;
+            renderLinks(); // Link filter karo
+            box.innerHTML = ''; // Suggestions chhupao
+        };
+        box.appendChild(span);
+    });
+}
+    
+</script>
+<button id="backToTop" onclick="scrollToTop()">🚀</button>
+</body>
+</html>

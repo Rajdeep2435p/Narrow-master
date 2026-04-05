@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Link - Narrow_master Pro</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: #0f0f0f; /* Dark theme matching your site */
+            color: white;
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; margin: 0;
+        }
+        .form-container {
+            background: #1a1a1a; padding: 30px; border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); width: 90%; max-width: 400px;
+            border: 1px solid #333;
+        }
+        h2 { text-align: center; color: #fb641b; margin-top: 0; }
+        input, select {
+            width: 100%; padding: 12px; margin: 10px 0;
+            border: 1px solid #333; border-radius: 8px; box-sizing: border-box;
+            background: #252525; color: white;
+        }
+        button {
+            width: 100%; padding: 12px; background: #fb641b; color: white;
+            border: none; border-radius: 8px; font-size: 16px; font-weight: bold;
+            cursor: pointer; margin-top: 10px; transition: 0.3s;
+        }
+        button:hover { background: #e05512; transform: scale(1.02); }
+        .back-link {
+            display: block; text-align: center; margin-top: 15px;
+            color: #aaa; text-decoration: none; font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <h2>➕ Add New System</h2>
+    
+    <input type="text" id="newName" placeholder="Item Name (e.g. Netflix)">
+    <input type="text" id="newUrl" placeholder="Link URL (e.g. google.com)">
+    <input type="text" id="newImg" placeholder="Image URL (Direct Link)">
+    
+    <select id="newCat">
+        <option value="" disabled selected>📁 Choose Category</option>
+        <option value="Anime">Anime</option>
+        <option value="Movies">Movies</option>
+        <option value="MobMod">Mobile Mod</option>
+        <option value="MobNormal">Mobile Normal</option>
+        <option value="iOS">iOS</option>
+        <option value="PCFree">PC Free</option>
+        <option value="PCPaid">PC Paid</option>
+        <option value="Electronic">Electronic</option>
+        <option value="Music">Music</option>
+        <option value="FreeWeb">Free Web</option>
+        <option value="ModWeb">Mod Web</option>
+        <option value="Wallpaper">Wallpaper</option>
+        <option value="Tools">Tools</option>
+        <option value="Others">Others</option>
+        <option value="Secret">Secret (Admin Only)</option>
+    </select>
+
+    <div style="display: flex; gap: 10px;">
+        <select id="newSize">
+            <option value="small">Small Card</option>
+            <option value="big">Big Card</option>
+        </select>
+        <select id="newStyle">
+            <option value="square">Square Image</option>
+            <option value="round">Round Image</option>
+        </select>
+    </div>
+
+    <button onclick="addNewLink()">💾 Save to Home Screen</button>
+    <a href="index.html" class="back-link">🔙 Back to Home Screen</a>
+</div>
+
+<script>
+    function addNewLink() {
+        const name = document.getElementById('newName').value.trim();
+        let url = document.getElementById('newUrl').value.trim();
+        const img = document.getElementById('newImg').value.trim();
+        const cat = document.getElementById('newCat').value;
+        const size = document.getElementById('newSize').value;
+        const style = document.getElementById('newStyle').value;
+
+        // 1. Check if empty
+        if (!name || !url || !cat) {
+            alert("❌ Boss, Name, URL aur Category bharna zaroori hai!");
+            return;
+        }
+
+        // 2. Fix URL
+        if (!url.startsWith('http')) {
+            url = 'https://' + url;
+        }
+
+        try {
+            // 3. Get existing data from localStorage
+            const storageKey = 'rajdeepProData_v26';
+            let hubData = JSON.parse(localStorage.getItem(storageKey)) || [];
+
+            // 4. Create new object
+            const newEntry = {
+                id: Date.now(),
+                name: name,
+                url: url,
+                img: img || 'https://via.placeholder.com/150',
+                cat: cat,
+                size: size,
+                style: style,
+                pinned: false // Default unpinned
+            };
+
+            // 5. Save and Redirect
+            hubData.push(newEntry);
+            localStorage.setItem(storageKey, JSON.stringify(hubData));
+
+            alert("✅ System Saved Successfully!");
+            window.location.href = "index.html"; 
+        } catch (err) {
+            alert("❌ Error: " + err.message);
+        }
+    }
+</script>
+
+</body>
+</html>
