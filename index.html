@@ -4,32 +4,32 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Narrow_master Pro Hub v26.9.12</title>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
     <style>
         :root {
-            --bg-color: #f1f3f6; 
-            --card-bg: #ffffff; 
-            --text-color: #212121;
-            --sidebar-bg: #ffffff; 
-            --btn-color: #fb641b; 
-            --accent: #2874f0;
-        }
-        .dark-mode { 
-            --bg-color: #121212; 
-            --card-bg: #1e1e1e; 
-            --text-color: #e0e0e0; 
-            --sidebar-bg: #1e1e1e; 
-        }
+        /* 🌙 Permanent Dark Colors */
+        --bg-color: #121212; 
+        --card-bg: #1e1e1e; 
+        --text-color: #e0e0e0;
+        --sidebar-bg: #1e1e1e; 
+        --btn-color: #fb641b; 
+        --accent: #2874f0;
+    }
+
+    /* Is section ki ab zaroorat nahi hai, ise aap hata sakte hain */
+    /* .dark-mode { ... } */
         
         * { box-sizing: border-box; }
 
         body { 
-            font-family: 'Segoe UI', Roboto, sans-serif; 
-            margin: 0; 
-            background-color: var(--bg-color); 
-            color: var(--text-color); 
-            transition: 0.3s; 
-            overflow-x: hidden; 
-        }
+    font-family: 'Segoe UI', Roboto, sans-serif; 
+    margin: 0; 
+    background: transparent; /* Purana color hatakar transparent karein */
+    color: var(--text-color); 
+    transition: 0.3s; 
+    overflow-x: hidden; 
+}
         
         header { 
             background: url('https://i.postimg.cc/q7HRh8CK/Gemini-Generated-Image-iabwh7iabwh7iabw.png');
@@ -349,6 +349,29 @@ body.dark-mode #backToTop {
     </style>
 </head>
 <body onload="initHub()">
+    <video autoplay muted loop playsinline id="bg-video" style="
+        position: fixed; 
+        top: 0; 
+        left: 0; 
+        width: 100%; 
+        height: 100%; 
+        object-fit: cover; 
+        z-index: -1; 
+        filter: brightness(0.4); /* Dashboard par thoda dark taaki cards saaf dikhein */
+        transform: scale(1.5); /* Aapka pasandida zoom level */
+    ">
+        <source src="https://files.catbox.moe/y63kt7.mp4" type="video/mp4">
+    </video>
+    <div id="customConfirm" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); backdrop-filter:blur(5px); z-index:9999; justify-content:center; align-items:center;">
+    <div style="background:#1e293b; padding:25px; border-radius:20px; border:1px solid #38bdf8; width:80%; max-width:350px; text-align:center; box-shadow:0 20px 40px rgba(0,0,0,0.5);">
+        <h3 style="color:#38bdf8; margin-top:0;"> ⚙️ HUB OPERATIONS ️</h3>
+        <p id="confirmMsg" style="color:white; margin-bottom:25px;">Kya sach mein delete kar dein?</p>
+        <div style="display:flex; gap:10px;">
+            <button onclick="closeConfirm(false)" style="flex:1; padding:12px; border-radius:10px; border:none; background:#475569; color:white; font-weight:600;">CANCEL</button>
+            <button onclick="closeConfirm(true)" style="flex:1; padding:12px; border-radius:10px; border:none; background:#ef4444; color:white; font-weight:600;">OK DELETE</button>
+        </div>
+    </div>
+</div>
 
 <!-- SEARCH OVERLAY -->
 <div id="searchOverlay" class="search-overlay" onclick="closeSearch()">
@@ -409,11 +432,25 @@ body.dark-mode #backToTop {
 
         <div id="adminPanel" class="admin-section">
             <div class="menu-item" onclick="filterLinks('Secret')" style="color:red; font-weight:bold;">🛡️ Hidden Links</div>
+            <div class="menu-item" onclick="toggleSub('settingsub')" >🛠️ Importent  <span>♥</span></div>
+            <div id="settingsub" class="sub-menu">
             <!-- Link to the separate HTML file -->
             <div class="menu-item" onclick="window.location.href='add_link.html'" style="color:var(--accent); font-weight:bold;">➕ ADD NEW DATA</div>
-            <div class="menu-item" onclick="exportUpdatedHTML()" style="color:#4CAF50; font-weight:bold;">📥 DOWNLOAD UPDATED SITE</div>
+            <div class="menu-item" onclick="exportUpdatedHTML()" style="color:#4CAF50; font-weight:bold;">🗃️ DOWNLOAD .HTML FILE</div>
+            <div class="sidebar-item" onclick="document.getElementById('importFile').click()" style="color:#4CAF50; font-weight:bold;">
+    <i class="fas fa-history"></i> ←→ 📥 REPLACE SYSTEM ←→
+</div>
+
+<input type="file" id="importFile" style="display:none" accept=".json" onchange="importAndReplace(event)">
+      
+            <div style="margin-top: 15px; text-align: center;">
+    <button onclick="exportData()" style="width: 100%; background: transparent; color: white; padding: 12px; border-radius: 12px; border: none; font-weight: bold; box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);">
+        📤 Export Backup 🕸️
+    </button>
+            </div>
+          
+</div>
         </div>
-        <div class="menu-item" onclick="toggleDarkMode()">🌓 Dark Mode</div>
         <div class="menu-item" id="authBtn" onclick="handleAuth()">🔓 Enter your Token </div>
     </div>
 
@@ -473,67 +510,75 @@ body.dark-mode #backToTop {
 
 <!-- JAVASCRIPT LOGIC -->
 <script>
-    let hubData =[];
-    let isAdmin = false; 
-    let activeFilter = 'All'; 
-    let currentEditId = null;
+    // --- FIREBASE & DATA SYSTEM START ---
+let hubData = [];
+let isAdmin = false; 
+let activeFilter = 'All'; 
+let currentEditId = null;
 
-    window.onpopstate = function() { closeAll(); closeSearch(); };
-    function pushHistory() { window.history.pushState({open: true}, ""); }
+try {
+    const firebaseConfig = {
+        databaseURL: "https://narrow-master-hub-default-rtdb.firebaseio.com/"
+    };
+    firebase.initializeApp(firebaseConfig);
+    var database = firebase.database();
+} catch (e) {
+    console.log("Firebase connection error:", e);
+}
 
-    function initHub() {
-        // --- DARK MODE AUTO-APPLY ---
+function initHub() {
     if (localStorage.getItem('darkMode') === 'enabled') {
         document.body.classList.add('dark-mode');
     }
-        const saved = localStorage.getItem('rajdeepProData_v26');
+
+    // Default Links Backup
+    const defaultLinks = [
+        { id: 101, name: "Anime & Manga", url: "https://everythingmoe.com/", img: "https://i.postimg.cc/bYBvjN2h/anime-minimalist-and-flat-logo-illustration-vector.jpg", cat: "Anime", size: "small", style: "square" },
+        { id: 102, name: "Movie Rules", url: "https://ww5.movierulz.win/", img: "https://i.postimg.cc/mD38m8D9/movierulz.jpg", cat: "Movies", size: "small", style: "square" },
+        { id: 103, name: "Vegamovies", url: "https://vegamovies.to/", img: "https://i.postimg.cc/BvPCHmB8/vegamovies.png", cat: "Movies", size: "small", style: "square" },
+        { id: 104, name: "1337x Torrent", url: "https://1337x.to/", img: "https://i.postimg.cc/KzL2C9Kx/1337x.png", cat: "Movies", size: "small", style: "square" },
+        { id: 105, name: "FitGirl Repacks", url: "https://fitgirl-repacks.site/", img: "https://i.postimg.cc/9F7K0y6P/fitgirl.png", cat: "PCFree", size: "small", style: "square" },
+        { id: 106, name: "Ocean of Games", url: "https://oceanofgames.com/", img: "https://i.postimg.cc/vBC8XzXF/ocean.png", cat: "PCFree", size: "small", style: "square" },
+        { id: 107, name: "Photopea Editor", url: "https://www.photopea.com/", img: "https://i.postimg.cc/6pM0Kz3P/photopea.png", cat: "Tools", size: "small", style: "square" },
+        { id: 108, name: "Spotify Web", url: "https://open.spotify.com/", img: "https://i.postimg.cc/Y0z78D1Y/spotify.png", cat: "Music", size: "small", style: "square" },
+        { id: 999, name: "Wallpaper Hub", url: "https://motionbgs.com/", img: "https://i.postimg.cc/RC3PXX7j/10d7dee6aee2a425a5a5b7ae0fc9ef9f.jpg", cat: "Wallpaper", size: "small", style: "square" }
+    ];
+
+    database.ref('links').on('value', (snapshot) => {
+        const cloudData = snapshot.val();
         const embeddedText = document.getElementById('embeddedData').textContent.trim();
-        const embedded = embeddedText ? JSON.parse(embeddedText) :[];
-        
-        hubData = saved ? JSON.parse(saved) : (embedded.length > 0 ? embedded :[]);
-        
-        // --- 9 LINKS FORCE RESTORE SYSTEM ---
-        const defaultLinks =[
-            { id: 101, name: "Anime & Manga", url: "https://everythingmoe.com/", img: "https://i.postimg.cc/bYBvjN2h/anime-minimalist-and-flat-logo-illustration-vector.jpg", cat: "Anime", size: "small", style: "square" },
-            { id: 102, name: "Movie Rules", url: "https://ww5.movierulz.win/", img: "https://i.postimg.cc/mD38m8D9/movierulz.jpg", cat: "Movies", size: "small", style: "square" },
-            { id: 103, name: "Vegamovies", url: "https://vegamovies.to/", img: "https://i.postimg.cc/BvPCHmB8/vegamovies.png", cat: "Movies", size: "small", style: "square" },
-            { id: 104, name: "1337x Torrent", url: "https://1337x.to/", img: "https://i.postimg.cc/KzL2C9Kx/1337x.png", cat: "Movies", size: "small", style: "square" },
-            { id: 105, name: "FitGirl Repacks", url: "https://fitgirl-repacks.site/", img: "https://i.postimg.cc/9F7K0y6P/fitgirl.png", cat: "PCFree", size: "small", style: "square" },
-            { id: 106, name: "Ocean of Games", url: "https://oceanofgames.com/", img: "https://i.postimg.cc/vBC8XzXF/ocean.png", cat: "PCFree", size: "small", style: "square" },
-            { id: 107, name: "Photopea Editor", url: "https://www.photopea.com/", img: "https://i.postimg.cc/6pM0Kz3P/photopea.png", cat: "Tools", size: "small", style: "square" },
-            { id: 108, name: "Spotify Web", url: "https://open.spotify.com/", img: "https://i.postimg.cc/Y0z78D1Y/spotify.png", cat: "Music", size: "small", style: "square" },
-            { id: 999, name: "Wallpaper Hub", url: "https://motionbgs.com/", img: "https://i.postimg.cc/RC3PXX7j/10d7dee6aee2a425a5a5b7ae0fc9ef9f.jpg", cat: "Wallpaper", size: "small", style: "square" }
-        ];
+        try { hubData = embeddedText ? JSON.parse(embeddedText) : []; } catch(e) { hubData = []; }
 
-        // Ensure default links always exist
         defaultLinks.forEach(def => {
-            if (!hubData.find(x => x.id === def.id)) {
-                hubData.push(def);
-            }
+            if (!hubData.find(x => x.id === def.id)) { hubData.push(def); }
         });
-        //  🔥 MASTER SORTING (Category A-Z)
-    hubData.sort((a, b) => {
-        // Pehle category A-Z karein
-        let catA = (a.cat || "").toLowerCase();
-        let catB = (b.cat || "").toLowerCase();
-        if (catA < catB) return -1;
-        if (catA > catB) return 1;
 
-        // Agar category same hai, toh Name A-Z karein
-        let nameA = (a.name || "").toLowerCase();
-        let nameB = (b.name || "").toLowerCase();
-        if (nameA < nameB) return -1;
-        if (nameA > nameB) return 1;
-        return 0;
-    });
-        
-        localStorage.setItem('rajdeepProData_v26', JSON.stringify(hubData));
+        if (cloudData) {
+            Object.keys(cloudData).forEach(key => {
+                const item = cloudData[key];
+                if (!hubData.find(x => x.id === item.id)) { hubData.push(item); }
+            });
+        }
+
+        hubData.sort((a, b) => {
+            let catA = (a.cat || "").toLowerCase();
+            let catB = (b.cat || "").toLowerCase();
+            if (catA < catB) return -1;
+            if (catA > catB) return 1;
+            return (a.name || "").toLowerCase().localeCompare((b.name || "").toLowerCase());
+        });
+
         if(localStorage.getItem('adminSession')) activateAdmin();
         renderLinks();
-    
-    updateClock(); // Ye line add karein
-    // ... baki purana code ...
+    }, (error) => {
+        console.error("Database error:", error);
+        renderLinks(); // Fallback agar cloud load na ho
+    });
+
+    updateClock();
 }
+// --- DATA SYSTEM END ---
+
 
     function renderLinks() {
     const q = document.getElementById('searchInput').value.toLowerCase();
@@ -570,14 +615,69 @@ body.dark-mode #backToTop {
         closeAll(); 
     }
 
-    function deleteData() {
-        if (isAdmin && currentEditId && confirm("Ji boss, delete kar dein?")) {
-            hubData = hubData.filter(x => x.id !== currentEditId);
-            localStorage.setItem('rajdeepProData_v26', JSON.stringify(hubData));
-            renderLinks(); 
-            closeAll();
-        }
+    let confirmCallback = null;
+
+// ✅ Line 614 ke paas isse replace karein
+function showConfirm(msg, callback, isAlert = false) {
+    const title = document.querySelector('#customConfirm h3');
+    const okBtn = document.querySelector('#customConfirm button:nth-child(2)');
+    const cancelBtn = document.querySelector('#customConfirm button:nth-child(1)');
+
+    // 🦾 Universal Title & Style
+    title.innerHTML = "⚡ HUB OPERATIONS 🦾"; 
+    title.style.color = "#fb641b"; 
+
+    document.getElementById('confirmMsg').innerText = msg;
+    document.getElementById('customConfirm').style.display = 'flex';
+
+    if (isAlert) {
+        cancelBtn.style.display = 'none';
+        okBtn.innerText = "✅ DONE"; 
+        okBtn.style.background = "#22c55e"; // Success Green
+    } else {
+        cancelBtn.style.display = 'block';
+        okBtn.innerText = "EXECUTE"; // Hacker vibes
+        okBtn.style.background = "#ef4444"; // Warning Red
     }
+    
+    confirmCallback = callback;
+}
+
+// Ye function button click handle karega
+function closeConfirm(result) {
+    document.getElementById('customConfirm').style.display = 'none';
+    if (result && confirmCallback) {
+        confirmCallback();
+    }
+}
+
+// Ab aapka Main Delete Function aisa dikhega
+function deleteData() {
+    if (isAdmin && currentEditId) {
+        showConfirm("🗑️ DELETE PERMANENTLY", function() {
+            const database = firebase.database();
+            database.ref('links').once('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    Object.keys(data).forEach(key => {
+                        if (data[key].id === currentEditId) {
+                            database.ref('links/' + key).remove().then(() => {
+                                // Stylish Alert!
+                                showConfirm("🚮 Delete successfully", function() {
+                                    hubData = hubData.filter(x => x.id !== currentEditId);
+                                    renderLinks(); 
+                                    closeAll();
+                                }, true); // True matlab sirf OK button dikhega
+                            }).catch(err => {
+                                showConfirm("❌ Error: " + err.message, null, true);
+                            });
+                        }
+                    });
+                }
+            });
+        });
+    }
+}
 
     function exportUpdatedHTML() {
     // 1. LocalStorage se data uthao
@@ -598,14 +698,14 @@ body.dark-mode #backToTop {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     
-    let customName = prompt("Nayi file ka naam kya rakhu boss?", "Narrow_Master_Updated");
+    let customName = prompt("Enter File Name :", "Narrow_Master_Updated");
     if (customName === null) return; 
 
     a.download = customName.endsWith('.html') ? customName : customName + '.html';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    alert("✅ Boss, updated file download ho gayi hai!");
+    alert("📒 Download successfully");
 }
 
     function handleAuth() {
@@ -833,7 +933,64 @@ function renderLinks() {
         box.appendChild(span);
     });
 }
+    function exportData() {
+    // 1. Admin check taaki koi aur backup na le sake
+    if (!isAdmin) {
+        showConfirm("❌ Rukiye Boss!", "Sirf Admin hi backup le sakta hai.", function(){}, true);
+        return;
+    }
+
+    // 2. Data ko JSON format mein badalna
+    const dataStr = JSON.stringify(hubData, null, 4);
+    const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
     
+    // 3. File ka naam set karna
+    const today = new Date().toISOString().slice(0, 10);
+    const fileName = `Apna_Website_Backup_${today}.json`;
+
+    // 4. Mobile mein download trigger karna
+    const linkElement = document.createElement('a');
+    linkElement.setAttribute('href', dataUri);
+    linkElement.setAttribute('download', fileName);
+    document.body.appendChild(linkElement); // Mobile compatibility ke liye zaroori
+    linkElement.click();
+    document.body.removeChild(linkElement);
+    
+    // 5. Stylish Confirmation
+    showConfirm("✅ Backup Success!", "Boss, 'Apna Website 🕸️' backup Downloading successfully.", function(){}, true);
+}
+    // ✅ Ye function backup file se data replace karega
+function importAndReplace(event) {
+    if (!isAdmin) {
+        showConfirm("❌ Access Denied", "Sirf Admin hi system restore kar sakta hai.", true);
+        return;
+    }
+
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const backupData = JSON.parse(e.target.result);
+            
+            // Aapka naya Universal Title "HUB OPERATIONS"
+            showConfirm("⚠️ Boss, do you want to REPLACE the current data with the backup?", function() {
+                
+                firebase.database().ref('links').set(backupData)
+                .then(() => {
+                    showConfirm("System Replaced Successfully! Rebooting...", null, true);
+                    setTimeout(() => location.reload(), 1500); 
+                });
+
+            }, false);
+
+        } catch (err) {
+            showConfirm("❌ Error", "File format sahi nahi hai boss!", null, true);
+        }
+    };
+    reader.readAsText(file);
+}
 </script>
 <button id="backToTop" onclick="scrollToTop()">🚀</button>
 </body>

@@ -4,20 +4,43 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add New Link - Narrow_master Pro</title>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
     <style>
         body {
-            font-family: 'Segoe UI', Roboto, sans-serif;
-            background-color: #0f0f0f; /* Dark theme matching your site */
-            color: white;
-            display: flex; justify-content: center; align-items: center;
-            height: 100vh; margin: 0;
-        }
-        .form-container {
-            background: #1a1a1a; padding: 30px; border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5); width: 90%; max-width: 400px;
-            border: 1px solid #333;
-        }
-        h2 { text-align: center; color: #fb641b; margin-top: 0; }
+    margin: 0;
+    background: transparent; /* Purani image link wali line hata kar ye likhein */
+    overflow: hidden; /* Screen se bahar scroll na ho */
+    display: flex; 
+    justify-content: center; 
+    align-items: center;
+    height: 100vh;
+}
+        /* 🧊 Glass Effect wala Container */
+.form-container {
+    background: rgba(26, 26, 26, 0.7) !important; /* Thoda transparent black */
+    backdrop-filter: blur(12px) saturate(180%); /* Main glass effect */
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.15) !important; /* Purana #333 hata kar ye karein */
+    width: 90%;
+    max-width: 400px;
+    position: relative;
+    z-index: 1;
+}
+
+/* 🎥 Background ko saaf dikhane ke liye body */
+body {
+    margin: 0;
+    background: transparent;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
         input, select {
             width: 100%; padding: 12px; margin: 10px 0;
             border: 1px solid #333; border-radius: 8px; box-sizing: border-box;
@@ -35,14 +58,37 @@
         }
     </style>
 </head>
-<body>
+
+<body onload="initHub()">
+   
+    <video autoplay muted loop playsinline id="bg-video" style="
+        position: fixed; 
+        top: 0; 
+        left: 0; 
+        width: 100%; 
+        height: 100%; 
+        object-fit: cover; 
+        z-index: -1; 
+        filter: brightness(0.5); /* Video thodi dark taaki glass form chamke */
+        transform: scale(1.5);
+    ">
+        <source src="https://files.catbox.moe/y63kt7.mp4" type="video/mp4">
+    </video>
+ 
+<div id="customConfirm" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); backdrop-filter:blur(5px); z-index:9999; justify-content:center; align-items:center;">
+    <div style="background:#1e293b; padding:25px; border-radius:20px; border:1px solid #38bdf8; width:80%; max-width:350px; text-align:center; box-shadow:0 20px 40px rgba(0,0,0,0.5);">
+        <h3 id="confirmTitle" style="color:#38bdf8; margin-top:0;">⚙️ HUB OPERATIONS</h3>
+        <p id="confirmMsg" style="color:white; margin-bottom:25px;"></p>
+        <button onclick="closeConfirm()" style="width:100%; padding:12px; border-radius:10px; border:none; background:linear-gradient(135deg, #0ea5e9, #2563eb); color:white; font-weight:600;">✅ OK Done (⁠◠⁠‿⁠◕⁠)</button>
+    </div>
+</div>
 
 <div class="form-container">
-    <h2>➕ Add New System</h2>
+    <h2>➕ Add New Links</h2>
     
-    <input type="text" id="newName" placeholder="Item Name (e.g. Netflix)">
-    <input type="text" id="newUrl" placeholder="Link URL (e.g. google.com)">
-    <input type="text" id="newImg" placeholder="Image URL (Direct Link)">
+    <input type="text" id="newName" placeholder="Item Name (e.g. Google)">
+    <input type="text" id="newUrl" placeholder="Link URL (e.g. www.google.com)">
+    <input type="text" id="newImg" placeholder="Image URL (JPG Link)">
     
     <select id="newCat">
         <option value="" disabled selected>📁 Choose Category</option>
@@ -79,53 +125,59 @@
 </div>
 
 <script>
-    function addNewLink() {
-        const name = document.getElementById('newName').value.trim();
-        let url = document.getElementById('newUrl').value.trim();
-        const img = document.getElementById('newImg').value.trim();
-        const cat = document.getElementById('newCat').value;
-        const size = document.getElementById('newSize').value;
-        const style = document.getElementById('newStyle').value;
+    // Firebase Setup
+const firebaseConfig = {
+    databaseURL: "https://narrow-master-hub-default-rtdb.firebaseio.com/"
+};
+firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
 
-        // 1. Check if empty
-        if (!name || !url || !cat) {
-            alert("❌ Boss, Name, URL aur Category bharna zaroori hai!");
-            return;
-        }
+// Stylish Alert Functions
+function showAlert(title, msg, redirect = false) {
+    document.getElementById('confirmTitle').innerText = title;
+    document.getElementById('confirmMsg').innerText = msg;
+    document.getElementById('customConfirm').style.display = 'flex';
+    window.shouldRedirect = redirect;
+}
 
-        // 2. Fix URL
-        if (!url.startsWith('http')) {
-            url = 'https://' + url;
-        }
-
-        try {
-            // 3. Get existing data from localStorage
-            const storageKey = 'rajdeepProData_v26';
-            let hubData = JSON.parse(localStorage.getItem(storageKey)) || [];
-
-            // 4. Create new object
-            const newEntry = {
-                id: Date.now(),
-                name: name,
-                url: url,
-                img: img || 'https://via.placeholder.com/150',
-                cat: cat,
-                size: size,
-                style: style,
-                pinned: false // Default unpinned
-            };
-
-            // 5. Save and Redirect
-            hubData.push(newEntry);
-            localStorage.setItem(storageKey, JSON.stringify(hubData));
-
-            alert("✅ System Saved Successfully!");
-            window.location.href = "index.html"; 
-        } catch (err) {
-            alert("❌ Error: " + err.message);
-        }
+function closeConfirm() {
+    document.getElementById('customConfirm').style.display = 'none';
+    if (window.shouldRedirect) {
+        window.location.href = "index.html";
     }
+}
+
+function addNewLink() {
+    const name = document.getElementById('newName').value.trim();
+    let url = document.getElementById('newUrl').value.trim();
+    const img = document.getElementById('newImg').value.trim();
+    const cat = document.getElementById('newCat').value;
+
+    if (!name || !url || !cat) {
+        showAlert("⚙️ System Alert", "🙏 Fill All The Details.");
+        return;
+    }
+
+    if (!url.startsWith('http')) { url = 'https://' + url; }
+
+    const newEntry = {
+        id: Date.now(),
+        name: name,
+        url: url,
+        img: img || 'https://via.placeholder.com/150',
+        cat: cat,
+        size: document.getElementById('newSize').value,
+        style: document.getElementById('newStyle').value,
+        pinned: false
+    };
+
+    database.ref('links').push(newEntry).then(() => {
+        // Purana alert gaya, ab naya stylish box aayega
+        showAlert("System navigation 🧭 ", "Save Successfully", true);
+    }).catch(err => showAlert("❌ Error", err.message));
+}
 </script>
 
 </body>
+
 </html>
